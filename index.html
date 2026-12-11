@@ -1061,6 +1061,8 @@ table.master.wide5{min-width:1020px}
   margin-bottom: 12px;
 }
 #opportunities .yield-results {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -1086,6 +1088,7 @@ table.master.wide5{min-width:1020px}
 }
 #opportunities .yield-row .neg { color: var(--neg); }
 #opportunities .yield-row .pos { color: var(--pos); }
+#opportunities .yield-row small b { font-weight: 600; }
 #opportunities .yield-case b {
   font-size: 16px;
   font-weight: 700;
@@ -6737,7 +6740,8 @@ function renderYield(a) {
     };
   });
 
-  const percent = (y) => Number.isFinite(y) ? (y > 0 ? '+' : '') + pct(y) : '—';
+  const percent = (y) => { if (!Number.isFinite(y)) return '—'; const v = Math.round(y * 10000) / 100; return (v > 0 ? '+' : '') + v.toFixed(2) + '%'; };
+  const moveCls = (y) => !Number.isFinite(y) || Math.round(y * 10000) === 0 ? '' : y < 0 ? 'neg' : 'pos';
   const markup = values.map((v, i) => {
     const l = ['A', 'B', 'C'][i];
     if (!v) {
@@ -6750,7 +6754,8 @@ function renderYield(a) {
     const gap = Number.isFinite(v.gap)
       ? (v.gap > 0 ? '比基准多需 ' : v.gap < 0 ? '低于基准 ' : '等于基准 ') + commas(Math.abs(v.gap)) + ' 万'
       : '基准现金待填';
-    const d = Number.isFinite(v.base) ? v.base / p - 1 : NaN;
+    const dBase = Number.isFinite(v.base) && p > 0 ? v.base / p - 1 : NaN;
+    const dStress = Number.isFinite(v.stress) && p > 0 ? v.stress / p - 1 : NaN;
     return `
       <article class="yield-row">
         <div class="yield-case"><span>情景 ${l}</span><b>${pct(v.r / 100, 2)}</b></div>
@@ -6762,7 +6767,7 @@ function renderYield(a) {
         <div class="yield-value">
           <span>推算价 · 基准／压力（元）</span>
           <div>${price}</div>
-          <small class="${d < 0 ? 'neg' : d > 0 ? 'pos' : ''}">较对照价 ${Number.isFinite(d) ? (d > 0 ? '+' : '') + money(v.base - p, 3) + ' 元（' + percent(d) + '）' : '—'}</small>
+          <small>较对照价 基准 <b class="${moveCls(dBase)}">${percent(dBase)}</b> · 压力 <b class="${moveCls(dStress)}">${percent(dStress)}</b></small>
         </div>
       </article>
     `;
