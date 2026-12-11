@@ -6752,8 +6752,7 @@ function renderYield(a) {
       r,
       need,
       base: B ? b * qp / z / rr : NaN,
-      stress: K ? s * qp / z / rr : NaN,
-      gap: B ? need - b : NaN
+      stress: K ? s * qp / z / rr : NaN
     };
   });
 
@@ -6768,9 +6767,6 @@ function renderYield(a) {
     if (Number.isFinite(v.base) || Number.isFinite(v.stress)) {
       price = '<strong>' + money(v.base, 3) + '</strong> <span>／ ' + money(v.stress, 3) + '</span>';
     }
-    const gap = Number.isFinite(v.gap)
-      ? (v.gap > 0 ? '比基准多需 ' : v.gap < 0 ? '低于基准 ' : '等于基准 ') + commas(Math.abs(v.gap)) + ' 万'
-      : '基准现金待填';
     const dBase = Number.isFinite(v.base) && p > 0 ? v.base / p - 1 : NaN;
     const dStress = Number.isFinite(v.stress) && p > 0 ? v.stress / p - 1 : NaN;
     return `
@@ -6779,7 +6775,6 @@ function renderYield(a) {
         <div class="yield-need">
           <span>现价所需年可供</span>
           <strong>${commas(v.need)} <small>万元</small></strong>
-          <small>${gap}</small>
         </div>
         <div class="yield-value">
           <span>推算价 · 基准／压力（元）</span>
