@@ -799,8 +799,15 @@ table.master.wide5{min-width:1020px}
 #opportunities .monthly-heat-legend .mh-neg { background: linear-gradient(90deg, rgba(5,150,105,1), rgba(5,150,105,0.15)); }
 #opportunities .monthly-heat-legend .mh-pos { background: linear-gradient(90deg, rgba(220,38,38,0.15), rgba(220,38,38,1)); }
 #opportunities .monthly-heat-note { margin-left: 8px; }
-#opportunities #monthly-chart .monthly-bar { cursor: pointer; }
-#opportunities #monthly-chart .monthly-bar:focus { outline: none; stroke: var(--ink); stroke-width: 1.5; }
+#opportunities .monthly-matrix { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-variant-numeric: tabular-nums; }
+#opportunities .monthly-matrix th { font-size: 12px; color: var(--ink-secondary); font-weight: 600; padding: 2px 0; }
+#opportunities .monthly-matrix td { text-align: center; font-size: 12.5px; padding: 7px 1px; border-radius: 4px; cursor: pointer; }
+#opportunities .monthly-matrix td:focus { outline: 2px solid var(--ink); outline-offset: -2px; }
+#opportunities .monthly-matrix td.mh-empty { background: #f3f4f6; color: #9ca3af; cursor: default; }
+#opportunities .monthly-matrix td.mh-partial { outline: 1.5px dashed #374151; outline-offset: -3px; }
+#opportunities .monthly-matrix th.mh-year, #opportunities .monthly-matrix td.mh-year { text-align: right; padding-right: 8px; font-weight: 700; color: var(--ink); background: none; cursor: default; }
+#opportunities .monthly-matrix tr.mh-avg td, #opportunities .monthly-matrix tr.mh-avg th { border-top: 2px solid #d1d5db; }
+#opportunities .monthly-matrix td.mh-annual { font-weight: 700; }
 #opportunities .trend-charts .chart { margin-top: 10px; }
 #opportunities .trend-note { color: var(--ink-secondary); font-size: 12px; margin: 12px 2px 0; }
 #opportunities .chart {
@@ -1607,7 +1614,7 @@ table.master.wide5{min-width:1020px}
 <section id="opportunities" class="page">
   <div class="opp-head">
     <h2>二级市场机会</h2>
-    <p class="opp-note">本页数据截至 2026-12-11。</p>
+    <p class="opp-note">本页数据截至 2026-12-10。</p>
   </div>
   <div class="opp-subnav">
     <div class="switch" role="tablist" aria-label="二级市场机会子页">
@@ -6102,39 +6109,52 @@ function monthlyHeatColor(v) {
   const a = (0.15 + 0.85 * t).toFixed(3);
   return v >= 0 ? 'rgba(220,38,38,' + a + ')' : 'rgba(5,150,105,' + a + ')';
 }
-function monthlySVG(kind) {
-  const rows = MONTHLY[kind];
-  const W = 1200, H = 300, left = 58, rr = 26, top = 16, bot = H - 34, ymax = 15;
-  const y = (v) => top + (ymax - v) / (2 * ymax) * (bot - top);
-  const pitch = (W - left - rr) / rows.length;
-  const bw = Math.max(2, pitch * 0.72);
-  let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="月度涨跌幅热力柱状图">';
-  for (const v of [-10, -5, 0, 5, 10, 15]) {
-    s += '<line x1="' + left + '" x2="' + (W - rr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (v === 0 ? '#9ca3af' : '#e5e7eb') + '"/>';
-    s += '<text x="' + (left - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (v > 0 ? '+' : '') + v + '%</text>';
-  }
-  rows.forEach((row, i) => {
-    const cx = left + pitch * (i + 0.5);
-    if (row[0].endsWith('-01') || i === rows.length - 1) {
-      s += '<text text-anchor="middle" x="' + cx + '" y="' + (H - 10) + '">' + (i === rows.length - 1 ? row[0] : row[0].slice(0, 4)) + '</text>';
+function monthlyMatrix(kind) {
+  const map = {};
+  MONTHLY[kind].forEach(r => { map[r[0]] = r; });
+  const years = [...new Set(MONTHLY[kind].map(r => r[0].slice(0, 4)))];
+  const fmt = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%';
+  const cell = (m, v, n, partial, extra) => {
+    if (v == null) return '<td class="mh-empty">—</td>';
+    const dark = Math.abs(v) >= 5;
+    return '<td class="monthly-cell' + (partial ? ' mh-partial' : '') + (extra ? ' ' + extra : '') + '" tabindex="0" role="button" data-month="' + m + '" data-val="' + v + '" data-n="' + n + '" style="background:' + monthlyHeatColor(v) + ';color:' + (dark ? '#fff' : 'var(--ink)') + '" title="' + m + ' ' + fmt(v) + (n ? ' · ' + n + ' 只' : '') + (partial ? ' · 月内值' : '') + '">' + fmt(v) + (partial ? '*' : '') + '</td>';
+  };
+  let s = '<table class="monthly-matrix" aria-label="月度涨跌幅热力矩阵"><thead><tr><th class="mh-year">年份</th>';
+  for (let m = 1; m <= 12; m++) s += '<th>' + m + '月</th>';
+  s += '<th>全年</th></tr></thead><tbody>';
+  const colVals = Array.from({length: 12}, () => []);
+  years.forEach(y => {
+    s += '<tr><td class="mh-year">' + y + '</td>';
+    let prod = 1, cnt = 0;
+    for (let m = 1; m <= 12; m++) {
+      const key = y + '-' + String(m).padStart(2, '0');
+      const r = map[key];
+      if (!r || r[1] == null) { s += cell(key, null); continue; }
+      s += cell(key, r[1], r[2], key === MONTHLY.partialMonth);
+      if (key !== MONTHLY.partialMonth) { prod *= 1 + r[1] / 100; cnt++; colVals[m - 1].push(r[1]); }
     }
-    if (row[1] == null) return;
-    const v = row[1];
-    const partial = row[0] === MONTHLY.partialMonth;
-    s += '<rect class="monthly-bar" tabindex="0" role="button" data-month="' + row[0] + '" data-val="' + v + '" data-n="' + row[2] + '" x="' + (cx - bw / 2).toFixed(1) + '" y="' + Math.min(y(v), y(0)).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, Math.abs(y(v) - y(0))).toFixed(1) + '" fill="' + monthlyHeatColor(v) + '"' + (partial ? ' stroke="#374151" stroke-width="1.2" stroke-dasharray="3 2"' : '') + '><title>' + row[0] + ' ' + (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '% · ' + row[2] + ' 只' + (partial ? ' · 月内值' : '') + '</title></rect>';
+    s += cnt ? cell(y + ' 全年（' + cnt + ' 个完整月复利）', (prod - 1) * 100, 0, false, 'mh-annual') : '<td class="mh-empty">—</td>';
+    s += '</tr>';
   });
-  return s + '</svg>';
+  s += '<tr class="mh-avg"><td class="mh-year">月均</td>';
+  colVals.forEach((vals, i) => {
+    if (!vals.length) { s += '<td class="mh-empty">—</td>'; return; }
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    s += cell((i + 1) + '月历年平均（' + vals.length + ' 年）', avg, 0, false, 'mh-annual');
+  });
+  s += '<td class="mh-empty">—</td></tr></tbody></table>';
+  return s;
 }
 function renderMonthly(kind) {
   setPress('#monthly-kind button', 'mkind', kind);
   const label = kind === 'property' ? '产权类' : '经营权类';
-  $('#monthly-chart').innerHTML = monthlySVG(kind);
+  $('#monthly-chart').innerHTML = monthlyMatrix(kind);
   const read = (m, v, n) => {
-    $('#monthly-read').textContent = label + ' ' + m + '｜' + (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%｜样本 ' + n + ' 只' + (m === MONTHLY.partialMonth ? '｜月内值，截至 ' + MONTHLY.asOf : '');
+    $('#monthly-read').textContent = label + ' ' + m + '｜' + (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%' + (Number(n) ? '｜样本 ' + n + ' 只' : '') + (m === MONTHLY.partialMonth ? '｜月内值，截至 ' + MONTHLY.asOf : '');
   };
   const last = MONTHLY[kind].at(-1);
   read(last[0], last[1], last[2]);
-  document.querySelectorAll('#monthly-chart .monthly-bar').forEach(z => {
+  document.querySelectorAll('#monthly-chart .monthly-cell').forEach(z => {
     const show = () => read(z.dataset.month, Number(z.dataset.val), z.dataset.n);
     z.addEventListener('mouseenter', show);
     z.addEventListener('focus', show);
@@ -6243,7 +6263,7 @@ function market() {
       </div>
       <div class="monthly-heat-legend" aria-hidden="true">
         <span>−10%</span><i class="mh-neg"></i><span>0</span><i class="mh-pos"></i><span>+10% 及以上</span>
-        <span class="monthly-heat-note">色阶按涨跌幅映射，±10% 封顶最深；纵轴两类同一刻度</span>
+        <span class="monthly-heat-note">每格为当月涨跌幅；色阶 ±10% 封顶最深；末列为当年完整月复利，末行为各月历年平均</span>
       </div>
       <div id="monthly-chart"></div>
       <div id="monthly-read" class="statline" aria-live="polite"></div>
