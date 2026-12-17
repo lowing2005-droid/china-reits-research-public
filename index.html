@@ -2425,12 +2425,6 @@ render()
 <section id="matrix" class="page">
   <div class="sec-head"><h2>产权REITs风险收益矩阵</h2><span class="asof"><span id="mxSample"></span></span></div>
 
-  <section class="guide" aria-label="阅读与口径指引">
-    <p><strong>阅读与口径指引</strong></p>
-    <p>跨图交互：悬停或聚焦散点可四图同步对照；上方选券分数图点击查看打分明细，下方三图点击查看分派依据、租约结构与监测明细。可用上方搜索框按代码或名称直接定位基金。</p>
-    <p>折价与分派对照：估值左上共 <span id="mxCheap"></span> 只（折价且市价分派 ≥5%），优先核查空置与现金来源；选券分数图右上（基本面 ≥60、总分 ≥65）为优先投资券组所在区。</p>
-    <p>分子优先核查：DA/NAV ＝ 市价分派率 × P/NAV（纯价格波动仅改变估值横轴）；带 ◆ 紫菱形（单季 DA 占比 ≥35%）须先点开核实分子质量，再解读 5% 达线象限。</p>
-  </section>
 
   <nav class="controls" aria-label="基金定位">
     <div class="controls-row"><span class="mx-search"><label for="mxSearch">搜索基金</label><input id="mxSearch" type="search" placeholder="输入代码或名称…" autocomplete="off" aria-label="搜索基金代码或名称"><div class="mx-search-results" id="mxSearchResults" hidden></div></span><span class="controls-sep" aria-hidden="true"></span><button type="button" data-filter="hit" aria-pressed="false">DA 集中</button><button type="button" data-filter="cheap" aria-pressed="false">折价且分派达线</button><button type="button" data-filter="short" aria-pressed="false">短租期</button><button type="button" id="mxScopeBtn" class="secondary" aria-haspopup="dialog">样本范围</button></div>
@@ -6321,7 +6315,7 @@ const sectorButtons = [...document.querySelectorAll('#matrix [data-sector]')];
 const counts = [0,1,2].map(i => Object.fromEntries(labels.map(label =>
  [label, funds.filter(r => r.q[i] === label).length])));
 const cheapFunds = funds.filter(filterRules.cheap);
-$('mxCheap').textContent = cheapFunds.length;
+const mxCheapEl=$('mxCheap'); if(mxCheapEl) mxCheapEl.textContent = cheapFunds.length;
 for (const button of filters) button.append(' ' + funds.filter(filterRules[button.dataset.filter]).length + ' 只');
 for (const button of sectorButtons) button.append(' ' + funds.filter(r => r.category === button.dataset.sector).length);
 const pendingCount = rows.filter(r => r.status === 'pending').length;
