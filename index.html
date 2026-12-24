@@ -1,6 +1,7 @@
-<!DOCTYPE html><html><head><style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style></head><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<style>html{font-family:'Google Sans Text Numerals','Google Sans Flex','Google Sans',sans-serif}button,input,select,textarea{font-family:inherit}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
@@ -889,198 +890,768 @@ select,
   border-color: var(--border);
 }
 
-/* ---------- Page 1: 市场指标 — Flattened & Row-Matched Category Market Cap ---------- */
-.catmv-cols {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 22px;
-  margin-top: 14px;
-  align-items: start;
-}
+/* 类别市值分布 v3 色板变量（冷暖双色域·九业态专色） */
+:root {
+  --prop-anchor: #0062cc;
+  --prop-anchor-soft: rgba(0, 98, 204, 0.09);
+  --conc-anchor: #c2410c;
+  --conc-anchor-soft: rgba(194, 65, 12, 0.10);
 
-.catmv-col {
-  display: flex;
-  flex-direction: column;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 0;
-  min-width: 0;
-}
+  /* 9 Distinct Airy Pastel Palettes (Light Mode):
+     Each category has: surface gradient (--*-bg), hairline border (--*-bd),
+     deep readable icon/badge hue (--*-acc, >=4.6:1 contrast), and top bar hue (--*-bar) */
 
-.catmv-col + .catmv-col {
-  padding: 20px 0 0;
-  border-top: 0.5px solid var(--border);
-}
+  /* Cool Family (Property 60.0% — 6 categories) */
+  --c-consume-bg: linear-gradient(145deg, #eef6ff 0%, #dfeeff 100%);
+  --c-consume-bd: rgba(0, 98, 204, 0.15);
+  --c-consume-acc: #005bc4;
+  --c-consume-bar: #3888f5;
 
-@media (min-width: 1120px) {
-  .catmv-cols {
-    grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
-    gap: 0;
+  --c-comm-bg: linear-gradient(145deg, #f2f1ff 0%, #e5e4ff 100%);
+  --c-comm-bd: rgba(75, 72, 201, 0.15);
+  --c-comm-acc: #4845c4;
+  --c-comm-bar: #6e6be8;
+
+  --c-rental-bg: linear-gradient(145deg, #eaf8fb 0%, #dbf1f7 100%);
+  --c-rental-bd: rgba(0, 115, 150, 0.15);
+  --c-rental-acc: #006c8f;
+  --c-rental-bar: #269ec2;
+
+  --c-park-bg: linear-gradient(145deg, #eaf9f3 0%, #daf2e8 100%);
+  --c-park-bd: rgba(10, 122, 86, 0.15);
+  --c-park-acc: #087250;
+  --c-park-bar: #24a47b;
+
+  --c-ware-bg: linear-gradient(145deg, #eef2fd 0%, #e1e9fb 100%);
+  --c-ware-bd: rgba(30, 78, 184, 0.15);
+  --c-ware-acc: #1e4cb2;
+  --c-ware-bar: #4c78de;
+
+  --c-idc-bg: linear-gradient(145deg, #f6f0fd 0%, #ebe1fa 100%);
+  --c-idc-bd: rgba(115, 53, 184, 0.15);
+  --c-idc-acc: #6f32b4;
+  --c-idc-bar: #965ce0;
+
+  /* Warm Family (Concession 40.0% — 3 categories) */
+  --c-hwy-bg: linear-gradient(145deg, #fff2ec 0%, #ffe4d6 100%);
+  --c-hwy-bd: rgba(194, 65, 12, 0.17);
+  --c-hwy-acc: #b83d0a;
+  --c-hwy-bar: #ec6b34;
+
+  --c-energy-bg: linear-gradient(145deg, #fff8ea 0%, #feedcc 100%);
+  --c-energy-bd: rgba(161, 92, 0, 0.17);
+  --c-energy-acc: #995600;
+  --c-energy-bar: #e2911c;
+
+  --c-muni-bg: linear-gradient(145deg, #fef0f4 0%, #fbe0e8 100%);
+  --c-muni-bd: rgba(176, 42, 75, 0.16);
+  --c-muni-acc: #a82647;
+  --c-muni-bar: #df5475;
+
+  --pill-surface: rgba(255, 255, 255, 0.80);
+  --pill-border: rgba(255, 255, 255, 0.92);
+
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --prop-anchor: #5caeff;
+    --prop-anchor-soft: rgba(92, 174, 255, 0.16);
+    --conc-anchor: #ff8a54;
+    --conc-anchor-soft: rgba(255, 138, 84, 0.16);
+
+    --c-consume-bg: linear-gradient(145deg, rgba(40, 132, 255, 0.23) 0%, rgba(18, 96, 214, 0.14) 100%);
+    --c-consume-bd: rgba(74, 156, 255, 0.30);
+    --c-consume-acc: #6bb6ff;
+    --c-consume-bar: #2e86f7;
+
+    --c-comm-bg: linear-gradient(145deg, rgba(108, 105, 245, 0.24) 0%, rgba(82, 79, 212, 0.14) 100%);
+    --c-comm-bd: rgba(138, 136, 255, 0.30);
+    --c-comm-acc: #9b99ff;
+    --c-comm-bar: #6966ea;
+
+    --c-rental-bg: linear-gradient(145deg, rgba(32, 172, 212, 0.23) 0%, rgba(14, 128, 166, 0.14) 100%);
+    --c-rental-bd: rgba(68, 198, 232, 0.28);
+    --c-rental-acc: #5bd4f2;
+    --c-rental-bar: #229dc2;
+
+    --c-park-bg: linear-gradient(145deg, rgba(32, 178, 130, 0.23) 0%, rgba(14, 132, 94, 0.14) 100%);
+    --c-park-bd: rgba(66, 204, 158, 0.28);
+    --c-park-acc: #57dca8;
+    --c-park-bar: #20a279;
+
+    --c-ware-bg: linear-gradient(145deg, rgba(68, 118, 236, 0.24) 0%, rgba(42, 86, 196, 0.14) 100%);
+    --c-ware-bd: rgba(106, 148, 250, 0.28);
+    --c-ware-acc: #86adff;
+    --c-ware-bar: #4472dc;
+
+    --c-idc-bg: linear-gradient(145deg, rgba(158, 92, 238, 0.24) 0%, rgba(122, 62, 198, 0.14) 100%);
+    --c-idc-bd: rgba(184, 128, 250, 0.30);
+    --c-idc-acc: #c794ff;
+    --c-idc-bar: #9055dc;
+
+    --c-hwy-bg: linear-gradient(145deg, rgba(242, 102, 44, 0.24) 0%, rgba(198, 72, 20, 0.14) 100%);
+    --c-hwy-bd: rgba(255, 132, 80, 0.30);
+    --c-hwy-acc: #ff9466;
+    --c-hwy-bar: #e2622b;
+
+    --c-energy-bg: linear-gradient(145deg, rgba(236, 152, 24, 0.24) 0%, rgba(188, 114, 8, 0.14) 100%);
+    --c-energy-bd: rgba(250, 178, 64, 0.30);
+    --c-energy-acc: #ffc457;
+    --c-energy-bar: #d88814;
+
+    --c-muni-bg: linear-gradient(145deg, rgba(232, 78, 114, 0.24) 0%, rgba(186, 52, 84, 0.14) 100%);
+    --c-muni-bd: rgba(248, 112, 144, 0.30);
+    --c-muni-acc: #ff87a2;
+    --c-muni-bar: #d64c6d;
+
+    --pill-surface: rgba(28, 28, 30, 0.56);
+    --pill-border: rgba(255, 255, 255, 0.14);
+
   }
-  .catmv-col {
-    padding: 0 26px 0 0;
-  }
-  .catmv-col + .catmv-col {
-    padding: 0 0 0 26px;
-    border-top: none;
-    border-left: 0.5px solid var(--border);
-  }
 }
 
-.catmv-ghead {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-bottom: 12px;
-  margin-bottom: 10px;
-  border-bottom: 0.5px solid var(--border);
+/* ==========================================================================
+   DROP-IN CARD STYLES (.catmv-card & #catMvBody)
+   ========================================================================== */
+.card.catmv-card {
+  background: var(--card);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 30px 34px 26px;
 }
 
-.catmv-gname {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--ink2);
-}
-
-.catmv-gsum {
+.catmv-card-head {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
   flex-wrap: wrap;
-  gap: 4px 8px;
-  color: var(--ink3);
-  font-size: 13px;
+  margin-bottom: 18px;
 }
 
-.catmv-gsum .spec-big {
-  font-size: 28px;
+.catmv-card-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.catmv-card-head h3 {
+  font-size: 21px;
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  color: var(--ink);
-}
-
-.catmv-gsum .spec-mid {
-  font-size: 19px;
-  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
 
-.catmv-bars {
-  display: grid;
-  grid-template-columns: 1fr;
+.catmv-card-kicker {
+  font-size: 12.5px;
+  color: var(--ink3);
+}
+
+.catmv-card-asof {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 0.5px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+}
+
+.catmv-viz {
+  position: relative;
+}
+
+/* ---------- Subtle Apple Entrance Choreography (transform + opacity ONLY) ---------- */
+@keyframes catmvHeroIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes catmvUnfurlX {
+  from { opacity: 0; transform: scaleX(0.93); }
+  to   { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes catmvTileIn {
+  from { opacity: 0; transform: scale(0.97) translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+
+/* ---------- Tier 1A: 60.0% vs 40.0% Scale-Contrast Hero Header ---------- */
+.catmv-hero-banner {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+
+.catmv-viz.is-entering .catmv-hero-banner {
+  animation: catmvHeroIn 360ms var(--ease-spring) backwards;
+}
+
+.catmv-hero-side {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  transition: opacity 180ms var(--ease-apple);
+}
+
+/* Dim the opposite macro wing header when hovering one side */
+.catmv-viz[data-active-group="property"] .catmv-hero-side[data-group="concession"],
+.catmv-viz[data-active-group="concession"] .catmv-hero-side[data-group="property"] {
+  opacity: 0.42;
+}
+
+.catmv-hero-side + .catmv-hero-side {
+  padding-left: 18px;
+  border-left: 1px solid var(--border-strong);
+}
+
+.catmv-hero-lead {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.catmv-hero-pct {
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+}
+
+.catmv-hero-side[data-group="property"] .catmv-hero-pct {
+  color: var(--prop-anchor);
+}
+
+.catmv-hero-side[data-group="concession"] .catmv-hero-pct {
+  color: var(--conc-anchor);
+}
+
+.catmv-hero-gtitle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.catmv-hero-gname-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.catmv-hero-gname {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.catmv-family-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.catmv-hero-side[data-group="property"] .catmv-family-tag {
+  background: var(--prop-anchor-soft);
+  color: var(--prop-anchor);
+}
+
+.catmv-hero-side[data-group="concession"] .catmv-family-tag {
+  background: var(--conc-anchor-soft);
+  color: var(--conc-anchor);
+}
+
+.catmv-hero-gsub {
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.catmv-hero-gsub b {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---------- Tier 1B: 100% Market Composition Ribbon (Descending Order) ---------- */
+.catmv-spectrum {
+  display: flex;
+  align-items: stretch;
+  height: 20px;
+  gap: 14px;
+  margin-bottom: 14px;
+  transform-origin: 0 50%;
+}
+
+.catmv-viz.is-entering .catmv-spectrum {
+  animation: catmvUnfurlX 440ms var(--ease-spring) 40ms backwards;
+}
+
+.catmv-spectrum-wing {
+  display: flex;
+  min-width: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  gap: 2px;
+  background: var(--card);
+}
+
+.catmv-sseg {
+  position: relative;
+  appearance: none;
+  border: none;
+  min-width: 0;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  color: #ffffff;
+  transition: opacity 180ms var(--ease-apple), transform 180ms var(--ease-apple);
+}
+
+.catmv-sseg-txt {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- Tier 2: Airy Pastel Area-Proportional Mosaic + Duotone SVG Pictograms ---------- */
+.catmv-mosaic {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  height: 328px;
+}
+
+.catmv-mosaic-zone {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 7px;
+}
+
+.catmv-mosaic-row {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  gap: 7px;
+}
+
+.catmv-tile {
+  position: relative;
+  appearance: none;
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-bd);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  min-width: 96px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  overflow: hidden;
+  transition: opacity 180ms var(--ease-apple), transform 220ms var(--ease-apple);
+}
+
+.catmv-viz.is-entering .catmv-tile {
+  animation: catmvTileIn 430ms var(--ease-spring) var(--stagger, 60ms) backwards;
+}
+
+.catmv-tile:active {
+  transform: scale(0.99);
+}
+
+/* Strict Single-Category Hover / Focus Isolation (transform + opacity ONLY) */
+.catmv-viz.has-active .catmv-sseg:not(.is-active),
+.catmv-viz.has-active .catmv-tile:not(.is-active) {
+  opacity: 0.36;
+  transform: none;
+}
+
+.catmv-viz.has-active .catmv-sseg.is-active {
+  opacity: 1;
+}
+
+.catmv-viz.has-active .catmv-tile.is-active {
+  opacity: 1;
+  transform: translate3d(0, -2px, 0);
+}
+
+.catmv-viz.has-active .catmv-tile.is-active .catmv-illus {
+  opacity: 1;
+  transform: scale(1.06) translate3d(-2px, -2px, 0);
+}
+
+/* ---------- Sub-Sector Inline SVG Pictogram Stage ---------- */
+.catmv-illus {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  width: 78px;
+  height: 78px;
+  color: var(--tile-acc);
+  opacity: 0.80;
+  pointer-events: none;
+  z-index: 0;
+  transform-origin: 100% 100%;
+  transition: transform 240ms var(--ease-spring), opacity 200ms var(--ease-apple);
+}
+
+/* Override v3 global `button svg { max-width:18px; max-height:18px }` guard cleanly */
+.catmv-tile .catmv-illus svg,
+#market .catmv-tile .catmv-illus svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  display: block;
+}
+
+/* Pictogram scales proportional to tile hierarchy */
+.catmv-tile.is-flagship .catmv-illus {
+  width: 118px;
+  height: 118px;
+  right: 16px;
+  bottom: 6px;
+}
+
+.catmv-tile.is-hero:not(.is-flagship) .catmv-illus {
+  width: 98px;
+  height: 98px;
+  right: 12px;
+  bottom: 6px;
+}
+
+.catmv-tile.is-tall-mid .catmv-illus {
+  width: 86px;
+  height: 86px;
+  right: 10px;
+  bottom: 6px;
+}
+
+.catmv-tile.is-compact .catmv-illus {
+  width: 40px;
+  height: 40px;
+  right: 7px;
+  bottom: 8px;
+  opacity: 0.84;
+}
+
+/* ---------- Tile Text & Frosted Listed-Count Capsule ---------- */
+.catmv-tile-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.catmv-tile-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.catmv-tile-listed {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.42;
+  white-space: nowrap;
+  background: var(--pill-surface);
+  border: 0.5px solid var(--pill-border);
+  color: var(--tile-acc);
+}
+
+/* Bottom-left grouped metrics leave bottom-right completely open for the pictogram */
+.catmv-tile-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  margin-top: auto;
+}
+
+.catmv-tile-share {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.038em;
+  line-height: 1.02;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.catmv-tile-mv {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+.catmv-tile.is-hero .catmv-tile-name {
+  font-size: 15.5px;
+}
+
+.catmv-tile.is-hero .catmv-tile-share {
+  font-size: 35px;
+}
+
+.catmv-tile.is-hero .catmv-tile-mv {
+  font-size: 13.5px;
+}
+
+.catmv-tile.is-flagship .catmv-tile-share {
+  font-size: 38px;
+}
+
+.catmv-tile.is-compact {
+  padding: 11px 10px;
+}
+
+.catmv-tile.is-compact .catmv-tile-head {
+  flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
 }
 
-/* Desktop: Property (6 items -> 2 cols × 3 rows) matches Concession (3 items -> 1 col × 3 rows) row-for-row with zero void */
-@media (min-width: 1120px) {
-  .catmv-col[data-group="property"] .catmv-bars {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px 20px;
-  }
-}
-
-.catmv-row {
-  display: grid;
-  grid-template-columns: 94px minmax(60px, 1fr) 116px;
-  align-items: center;
-  gap: 10px;
-  width: calc(100% + 12px);
-  margin: 0 -6px;
-  padding: 7px 6px;
-  appearance: none;
-  border: none;
-  border-radius: var(--radius-xs);
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform var(--dur-exit) var(--ease-apple), opacity var(--dur-exit) var(--ease-apple);
-}
-
-.catmv-row:hover {
-  background: var(--bg-row-hover);
-}
-
-.catmv-row:active {
-  transform: scale(0.995);
-}
-
-.catmv-name {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.catmv-track {
-  display: block;
-  height: 10px;
-  background: var(--bg-grouped);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-}
-
-.catmv-bar {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-pill);
-  transform-origin: 0 50%;
-  transition: transform var(--dur-layout) var(--ease-spring), opacity var(--dur-exit) var(--ease-apple);
-}
-
-.catmv-row:hover .catmv-bar {
-  opacity: 0.85;
-}
-
-.catmv-val {
+.catmv-tile.is-compact .catmv-tile-name {
   font-size: 12.5px;
-  font-weight: 500;
-  color: var(--ink2);
-  text-align: right;
-  white-space: nowrap;
+  line-height: 1.22;
 }
 
-.catmv-counts {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 0.5px solid var(--border);
+.catmv-tile.is-compact .catmv-tile-listed {
+  padding: 1px 6.5px;
+  font-size: 10.5px;
 }
 
-.catmv-counts-title {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink3);
-  margin-bottom: 8px;
+.catmv-tile.is-compact .catmv-tile-share {
+  font-size: 20px;
 }
 
-.catmv-counts-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px 18px;
+.catmv-tile.is-compact .catmv-tile-mv {
+  font-size: 11.5px;
 }
 
-/* Desktop: Property 3×2 = 2 rows; Concession 2×2 = 2 rows — exact bottom-edge height parity */
-@media (min-width: 1120px) {
-  .catmv-col[data-group="concession"] .catmv-counts-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 18px;
-  }
+/* ---------- Frosted Glass Hover / Tap Tooltip ---------- */
+.catmv-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  min-width: 222px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-tip);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border: 0.5px solid var(--border-strong);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition: opacity 150ms var(--ease-apple), transform 150ms var(--ease-apple);
 }
 
-.catmv-count {
+.catmv-tip.on {
+  opacity: 1;
+}
+
+.catmv-tip-head {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--ink2);
+  gap: 10px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 0.5px solid var(--border);
 }
 
-.catmv-count .num {
+.catmv-tip-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.catmv-tip-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: inline-flex;
+}
+
+.catmv-tip-icon svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
+
+.catmv-tip-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.catmv-tip-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+}
+
+.catmv-tip-tag.is-prop {
+  background: var(--prop-anchor-soft);
+  color: var(--prop-anchor);
+}
+
+.catmv-tip-tag.is-conc {
+  background: var(--conc-anchor-soft);
+  color: var(--conc-anchor);
+}
+
+.catmv-tip-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 16px;
+  font-size: 12.5px;
+}
+
+.catmv-tip-grid dt {
+  color: var(--ink3);
+}
+
+.catmv-tip-grid dd {
+  text-align: right;
   font-weight: 600;
   color: var(--ink);
+}
+
+/* Footnote */
+.catmv-card > .note {
+  margin-top: 16px;
+  color: var(--ink3);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+/* ---------- Responsive Adaptation ---------- */
+@media (max-width: 1020px) {
+  .wrap {
+    padding: 20px 16px 48px;
+  }
+  .card.catmv-card {
+    padding: 22px 18px;
+  }
+  .catmv-hero-banner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 12px;
+  }
+  .catmv-hero-pct {
+    font-size: 38px;
+  }
+  /* Stack Cool Property wing (60% height) above Warm Concession wing (40% height) preserving 2D area proportion */
+  .catmv-mosaic {
+    flex-direction: column;
+    height: auto;
+    gap: 12px;
+  }
+  .catmv-mosaic-zone[data-group="property"] {
+    height: 276px;
+  }
+  .catmv-mosaic-zone[data-group="concession"] {
+    height: 188px;
+  }
+}
+
+@media (max-width: 620px) {
+  .catmv-hero-banner {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .catmv-hero-side + .catmv-hero-side {
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: none;
+    border-top: 0.5px solid var(--border);
+  }
+  .catmv-sseg-txt {
+    display: none;
+  }
+  .catmv-mosaic-zone[data-group="property"],
+  .catmv-mosaic-zone[data-group="concession"] {
+    height: auto;
+  }
+  .catmv-mosaic-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .catmv-mosaic-zone[data-group="concession"] .catmv-mosaic-row:first-child {
+    grid-template-columns: 1fr;
+  }
+  .catmv-tile,
+  .catmv-tile.is-compact {
+    min-width: 0;
+    min-height: 112px;
+    padding: 12px 13px;
+  }
+  .catmv-tile.is-compact .catmv-tile-head {
+    flex-direction: row;
+    align-items: center;
+  }
+  .catmv-tile .catmv-illus,
+  .catmv-tile.is-hero .catmv-illus,
+  .catmv-tile.is-tall-mid .catmv-illus {
+    width: 60px;
+    height: 60px;
+    right: 8px;
+    bottom: 6px;
+  }
+  .catmv-tile.is-flagship .catmv-illus {
+    width: 84px;
+    height: 84px;
+  }
+  .catmv-tile.is-compact .catmv-illus {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .sector-win-note {
@@ -3425,11 +3996,7 @@ tr.mkt-expand-row td {
   header.top h1 { font-size: 18px; }
   header.top .sub { font-size: 11.5px; }
   .sec-head h2, #opportunities .opp-head h2 { font-size: 24px; }
-  .panels, .catmv-cols { grid-template-columns: 1fr; }
-  .catmv-col { padding: 0; }
-  .catmv-col + .catmv-col { padding: 20px 0 0; border-left: none; border-top: 0.5px solid var(--border); }
-  .catmv-row { grid-template-columns: 92px 1fr 112px; }
-  .catmv-counts-grid { grid-template-columns: repeat(2, 1fr); }
+  .panels { grid-template-columns: 1fr; }
   #opportunities .cards, #opportunities .property-cards { grid-template-columns: 1fr; }
   #opportunities .yield-inputs { grid-template-columns: repeat(2, 1fr); }
   #opportunities .yield-rates { grid-template-columns: 1fr; }
@@ -3796,9 +4363,14 @@ tr.mkt-expand-row td {
   <div class="sec-head"><h2>市场指标</h2><span class="asof">序列截至 2026-12-23</span></div>
 
   <div class="card chart-card catmv-card">
-    <h3>类别市值分布</h3>
-    <p class="note" style="margin:-4px 0 12px">全市场按资产类别汇总当前总市值，条长为市值与全市场占比。</p>
-    <div class="catmv-cols" id="catMvBody"></div>
+    <div class="catmv-card-head">
+      <div class="catmv-card-title-group">
+        <h3>类别市值分布</h3>
+        <span class="catmv-card-kicker">全市场按权利类型分立汇总，色段与版图面积正比于总市值及全市场占比</span>
+      </div>
+      <span class="catmv-card-asof num" id="catMvAsOf"></span>
+    </div>
+    <div class="catmv-viz" id="catMvBody"></div>
     <dialog id="catMvDialog" class="catmv-dialog" aria-labelledby="catMvDialogTitle">
       <div class="catmv-dialog-head">
         <div><h3 id="catMvDialogTitle"></h3><p id="catMvDialogSub" class="catmv-dialog-sub num"></p></div>
@@ -7056,33 +7628,477 @@ funds.forEach(function(f){ fundByCode[f.code] = f; });
   var host = $("catMvBody");
   var cm = DATA.categoryMv;
   if(!host || !cm || !cm.groups) return;
-  var maxShare = 0;
-  cm.groups.forEach(function(g){ g.items.forEach(function(it){ if(it.sharePct > maxShare) maxShare = it.sharePct; }); });
-  function n2(x){ return Number(x).toFixed(2); }
-  function n1(x){ return Number(x).toFixed(1); }
-  var html = "";
-  var CAT_ORDER = ["产业园区","仓储物流","保障性租赁住房","消费基础设施","商业不动产","数据中心","高速公路","能源","市政公用环保"];
-  cm.groups.forEach(function(g){ g.items.sort(function(a,b){ return CAT_ORDER.indexOf(a.category)-CAT_ORDER.indexOf(b.category); });
-    var isProp = g.key === "property";
-    var barCss = isProp ? "var(--primary)" : "var(--bar-secondary)";
-    html += '<div class="catmv-col" data-group="' + esc(g.key) + '">';
-    html += '<div class="catmv-ghead"><span class="catmv-gname">' + esc(g.label) + '</span>' +
-      '<span class="catmv-gsum num"><span class="spec-mid">' + g.count + '</span> 只 · <span class="spec-big">' + n2(g.mvYi) + '</span> 亿 · 占全市场 <span class="spec-mid">' + n1(g.sharePct) + '%</span></span></div>';
-    html += '<div class="catmv-bars">';
-    g.items.forEach(function(it){
-      var w = maxShare > 0 ? (it.sharePct / maxShare * 100) : 0;
-      html += '<button type="button" class="catmv-row" data-catmv-category="' + esc(it.category) + '" aria-haspopup="dialog" aria-label="查看' + esc(it.category) + '项目清单"><span class="catmv-name">' + esc(it.category) + '</span>' +
-        '<span class="catmv-track"><span class="catmv-bar" style="width:' + w.toFixed(1) + '%;background:' + barCss + '"></span></span>' +
-        '<span class="catmv-val num">' + n2(it.mvYi) + '亿 · ' + n1(it.sharePct) + '%</span></button>';
+  /* Airy Pastel Palette Tokens per Category (Cool Property vs. Warm Concession) */
+  var CATEGORY_PALETTE = {
+    "消费基础设施":   { bg: "var(--c-consume-bg)", bd: "var(--c-consume-bd)", acc: "var(--c-consume-acc)", bar: "var(--c-consume-bar)" },
+    "商业不动产":     { bg: "var(--c-comm-bg)",    bd: "var(--c-comm-bd)",    acc: "var(--c-comm-acc)",    bar: "var(--c-comm-bar)" },
+    "保障性租赁住房": { bg: "var(--c-rental-bg)",  bd: "var(--c-rental-bd)",  acc: "var(--c-rental-acc)",  bar: "var(--c-rental-bar)" },
+    "产业园区":       { bg: "var(--c-park-bg)",    bd: "var(--c-park-bd)",    acc: "var(--c-park-acc)",    bar: "var(--c-park-bar)" },
+    "仓储物流":       { bg: "var(--c-ware-bg)",    bd: "var(--c-ware-bd)",    acc: "var(--c-ware-acc)",    bar: "var(--c-ware-bar)" },
+    "数据中心":       { bg: "var(--c-idc-bg)",     bd: "var(--c-idc-bd)",     acc: "var(--c-idc-acc)",     bar: "var(--c-idc-bar)" },
+    "高速公路":       { bg: "var(--c-hwy-bg)",     bd: "var(--c-hwy-bd)",     acc: "var(--c-hwy-acc)",     bar: "var(--c-hwy-bar)" },
+    "能源":           { bg: "var(--c-energy-bg)",  bd: "var(--c-energy-bd)",  acc: "var(--c-energy-acc)",  bar: "var(--c-energy-bar)" },
+    "市政公用环保":   { bg: "var(--c-muni-bg)",    bd: "var(--c-muni-bd)",    acc: "var(--c-muni-acc)",    bar: "var(--c-muni-bar)" }
+  };
+
+  var FALLBACK_COOL = [
+    CATEGORY_PALETTE["消费基础设施"], CATEGORY_PALETTE["商业不动产"], CATEGORY_PALETTE["保障性租赁住房"],
+    CATEGORY_PALETTE["产业园区"], CATEGORY_PALETTE["仓储物流"], CATEGORY_PALETTE["数据中心"]
+  ];
+  var FALLBACK_WARM = [
+    CATEGORY_PALETTE["高速公路"], CATEGORY_PALETTE["能源"], CATEGORY_PALETTE["市政公用环保"]
+  ];
+
+  /* SF-Symbols-Inspired Duotone Inline SVG Pictograms (consistent 2.1 stroke, rounded joins/caps;
+     simplified 48x48 glyphs for compact blocks 数据中心 & 市政公用环保) */
+  var CATEGORY_ICONS = {
+    /* 1. 消费基础设施: Flagship shopping mall / scalloped awning storefront & glass atrium */
+    "消费基础设施":
+      '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M21 19V15.5a11 6.5 0 0 1 22 0V19" fill="currentColor" fill-opacity="0.12"/>' +
+        '<rect x="12" y="25" width="40" height="29" rx="2" fill="currentColor" fill-opacity="0.06"/>' +
+        '<path d="M9 25L13.5 19H50.5L55 25Z" fill="currentColor" fill-opacity="0.18"/>' +
+        '<path d="M9 25a5.75 4.8 0 0 0 11.5 0 5.75 4.8 0 0 0 11.5 0 5.75 4.8 0 0 0 11.5 0 5.75 4.8 0 0 0 11.5 0" fill="currentColor" fill-opacity="0.14"/>' +
+        '<path d="M26 54V38.5a6 5.5 0 0 1 12 0V54" fill="currentColor" fill-opacity="0.16"/>' +
+        '<line x1="32" y1="33" x2="32" y2="54"/>' +
+        '<rect x="16" y="36" width="6" height="10" rx="1.2"/>' +
+        '<rect x="42" y="36" width="6" height="10" rx="1.2"/>' +
+        '<line x1="7" y1="54" x2="57" y2="54"/>' +
+      '</svg>',
+
+    /* 2. 商业不动产: Asymmetric twin CBD glass office towers */
+    "商业不动产":
+      '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M19 14V9.5A1.5 1.5 0 0 1 20.5 8h7A1.5 1.5 0 0 1 29 9.5V14" fill="currentColor" fill-opacity="0.12"/>' +
+        '<path d="M14 55V16a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v39" fill="currentColor" fill-opacity="0.16"/>' +
+        '<path d="M34 55V26h14a2 2 0 0 1 2 2v27" fill="currentColor" fill-opacity="0.09"/>' +
+        '<line x1="19" y1="21" x2="29" y2="21"/>' +
+        '<line x1="19" y1="28" x2="29" y2="28"/>' +
+        '<line x1="19" y1="35" x2="29" y2="35"/>' +
+        '<line x1="19" y1="42" x2="29" y2="42"/>' +
+        '<path d="M21 55v-6.5h6V55"/>' +
+        '<line x1="39" y1="33" x2="45" y2="33"/>' +
+        '<line x1="39" y1="40" x2="45" y2="40"/>' +
+        '<line x1="39" y1="47" x2="45" y2="47"/>' +
+        '<line x1="8" y1="55" x2="56" y2="55"/>' +
+      '</svg>',
+
+    /* 3. 保障性租赁住房: Multi-unit residential building + warm pitched-roof home */
+    "保障性租赁住房":
+      '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 54V15a2 2 0 0 1 2-2h19a2 2 0 0 1 2 2v16.2" fill="currentColor" fill-opacity="0.10"/>' +
+        '<rect x="17" y="18.5" width="4.5" height="4.5" rx="0.8"/>' +
+        '<rect x="25.5" y="18.5" width="4.5" height="4.5" rx="0.8"/>' +
+        '<rect x="17" y="27.5" width="4.5" height="4.5" rx="0.8"/>' +
+        '<rect x="17" y="36.5" width="4.5" height="4.5" rx="0.8"/>' +
+        '<path d="M28 54V36.5L41.5 25.5L55 36.5V54Z" fill="currentColor" fill-opacity="0.17"/>' +
+        '<path d="M25.5 38.5L41.5 25L57.5 38.5"/>' +
+        '<path d="M38.5 54v-9.5a3 3 0 0 1 6 0V54"/>' +
+        '<circle cx="41.5" cy="35" r="2.2"/>' +
+        '<line x1="8" y1="54" x2="58" y2="54"/>' +
+      '</svg>',
+
+    /* 4. 产业园区: R&D office wing + modernist sawtooth innovation factory hall */
+    "产业园区":
+      '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M10 54V19a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v35" fill="currentColor" fill-opacity="0.11"/>' +
+        '<line x1="14.5" y1="24" x2="23.5" y2="24"/>' +
+        '<line x1="14.5" y1="31" x2="23.5" y2="31"/>' +
+        '<line x1="14.5" y1="38" x2="23.5" y2="38"/>' +
+        '<path d="M28 54V34l10-8.5V34l10-8.5V34l8-7v27Z" fill="currentColor" fill-opacity="0.17"/>' +
+        '<rect x="33" y="40.5" width="6" height="6.5" rx="1"/>' +
+        '<rect x="44" y="40.5" width="6" height="6.5" rx="1"/>' +
+        '<line x1="6" y1="54" x2="58" y2="54"/>' +
+      '</svg>',
+
+    /* 5. 仓储物流: Wide-span logistics warehouse bay + profile delivery truck */
+    "仓储物流":
+      '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M8 47V21.5L26 12.5l18 9V28" fill="currentColor" fill-opacity="0.09"/>' +
+        '<path d="M14.5 47V26.5h21V31"/>' +
+        '<line x1="14.5" y1="32.5" x2="22" y2="32.5"/>' +
+        '<line x1="14.5" y1="38.5" x2="22" y2="38.5"/>' +
+        '<rect x="24" y="31.5" width="20.5" height="16.5" rx="2" fill="currentColor" fill-opacity="0.17"/>' +
+        '<path d="M44.5 36.5h7.2a2 2 0 0 1 1.8 1.1L56.5 43.5V48H44.5Z" fill="currentColor" fill-opacity="0.11"/>' +
+        '<circle cx="31.5" cy="50" r="3.6" fill="var(--card)"/>' +
+        '<circle cx="50.5" cy="50" r="3.6" fill="var(--card)"/>' +
+        '<line x1="6" y1="47" x2="24" y2="47"/>' +
+      '</svg>',
+
+    /* 6. 数据中心 (Simplified 48x48 glyph for compact tile): 3 stacked rack server blades */
+    "数据中心":
+      '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="6.5" y="7" width="35" height="9.5" rx="2.8" fill="currentColor" fill-opacity="0.17"/>' +
+        '<circle cx="12.5" cy="11.75" r="1.35" fill="currentColor" stroke="none"/>' +
+        '<line x1="27" y1="11.75" x2="35.5" y2="11.75"/>' +
+        '<rect x="6.5" y="19.25" width="35" height="9.5" rx="2.8" fill="currentColor" fill-opacity="0.10"/>' +
+        '<circle cx="12.5" cy="24" r="1.35" fill="currentColor" stroke="none"/>' +
+        '<line x1="27" y1="24" x2="35.5" y2="24"/>' +
+        '<rect x="6.5" y="31.5" width="35" height="9.5" rx="2.8" fill="currentColor" fill-opacity="0.17"/>' +
+        '<circle cx="12.5" cy="36.25" r="1.35" fill="currentColor" stroke="none"/>' +
+        '<line x1="27" y1="36.25" x2="35.5" y2="36.25"/>' +
+      '</svg>',
+
+    /* 7. 高速公路: Vanishing-point expressway + sweeping interchange viaduct overpass */
+    "高速公路":
+      '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M14 56L27 11h10l13 45Z" fill="currentColor" fill-opacity="0.14"/>' +
+        '<line x1="14" y1="56" x2="27" y2="11"/>' +
+        '<line x1="50" y1="56" x2="37" y2="11"/>' +
+        '<line x1="32" y1="14" x2="32" y2="20"/>' +
+        '<line x1="32" y1="25" x2="32" y2="31"/>' +
+        '<line x1="32" y1="43" x2="32" y2="53"/>' +
+        '<path d="M7 29.5C22 39 42 39 57 25.5v6.5C42 45.5 22 45.5 7 36Z" fill="currentColor" fill-opacity="0.22"/>' +
+        '<line x1="18.5" y1="40.5" x2="18.5" y2="50"/>' +
+        '<line x1="45.5" y1="39.5" x2="45.5" y2="49"/>' +
+      '</svg>',
+
+    /* 8. 能源: Three-blade wind turbine + angled photovoltaic solar panel array */
+    "能源":
+      '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="48.5" cy="15.5" r="4.2" fill="currentColor" fill-opacity="0.18"/>' +
+        '<line x1="48.5" y1="7.8" x2="48.5" y2="9.2"/>' +
+        '<line x1="54.8" y1="15.5" x2="56.2" y2="15.5"/>' +
+        '<line x1="53" y1="11" x2="54" y2="10"/>' +
+        '<path d="M22 26.5L20.3 54h3.4L22 26.5Z"/>' +
+        '<path d="M22 21.3L20.6 8.5a1.4 1.4 0 0 1 2.8 0Z" fill="currentColor" fill-opacity="0.18"/>' +
+        '<path d="M24.2 25.2l10.6 7.8a1.4 1.4 0 0 1-1.5 2.3Z" fill="currentColor" fill-opacity="0.18"/>' +
+        '<path d="M19.8 25.2L9.2 33a1.4 1.4 0 0 0 1.5 2.3Z" fill="currentColor" fill-opacity="0.18"/>' +
+        '<circle cx="22" cy="24" r="2.6" fill="var(--card)"/>' +
+        '<path d="M35.5 37.5h17l4 11.5h-25Z" fill="currentColor" fill-opacity="0.17"/>' +
+        '<line x1="33.5" y1="43.2" x2="54.5" y2="43.2"/>' +
+        '<line x1="44" y1="37.5" x2="44" y2="54"/>' +
+        '<line x1="8" y1="54" x2="58" y2="54"/>' +
+      '</svg>',
+
+    /* 9. 市政公用环保 (Simplified 48x48 glyph for compact tile): Sculptural water drop + eco leaf */
+    "市政公用环保":
+      '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M20.5 7C20.5 7 9.5 20 9.5 28.2a11 11 0 0 0 22 0C31.5 20 20.5 7 20.5 7Z" fill="currentColor" fill-opacity="0.16"/>' +
+        '<path d="M14.8 27.8a5.6 5.6 0 0 0 4.2 5"/>' +
+        '<path d="M24.5 40c0-9.8 6.8-15.8 15.5-15.8 0 8.8-6 15.8-15.5 15.8Z" fill="var(--card)"/>' +
+        '<path d="M24.5 40c0-9.8 6.8-15.8 15.5-15.8 0 8.8-6 15.8-15.5 15.8Z" fill="currentColor" fill-opacity="0.22"/>' +
+        '<path d="M24.5 40Q31.2 32.5 37.5 26.5"/>' +
+      '</svg>'
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function n2(x) { return Number(x).toFixed(2); }
+  function n1(x) { return Number(x).toFixed(1); }
+
+  /* Sort categories strictly large-to-small by mvYi within each group */
+  function sortDescending(items) {
+    return items.slice().sort(function (a, b) {
+      if (b.mvYi !== a.mvYi) return b.mvYi - a.mvYi;
+      return a.category < b.category ? -1 : (a.category > b.category ? 1 : 0);
     });
-    html += '</div>';
-    html += '<div class="catmv-counts"><div class="catmv-counts-title">上市项目数量（只）</div><div class="catmv-counts-grid">';
-    g.items.forEach(function(it){
-      html += '<div class="catmv-count"><span>' + esc(it.category) + '</span><span class="num">' + it.listedCount + '</span></div>';
+  }
+
+  /* Partition descending-sorted items into 2 exact-area strip rows */
+  function partitionRows(items) {
+    if (items.length <= 2) return [items];
+    if (items.length === 3) return [[items[0]], [items[1], items[2]]];
+    var mid = Math.ceil(items.length / 2);
+    return [items.slice(0, mid), items.slice(mid)];
+  }
+
+  function paletteFor(groupKey, category, idx) {
+    if (CATEGORY_PALETTE[category]) return CATEGORY_PALETTE[category];
+    var pool = groupKey === "concession" ? FALLBACK_WARM : FALLBACK_COOL;
+    return pool[idx % pool.length];
+  }
+
+  function iconFor(groupKey, category) {
+    if (CATEGORY_ICONS[category]) return CATEGORY_ICONS[category];
+    return groupKey === "concession" ? CATEGORY_ICONS["高速公路"] : CATEGORY_ICONS["商业不动产"];
+  }
+
+  var state = { pinnedUid: null, boundHost: null, byUid: {}, enterTimer: null };
+
+  function renderCategoryMvCard(host, cm) {
+    if (!host || !cm || !cm.groups) return;
+    state.pinnedUid = null;
+    state.byUid = {};
+
+    var asOfEl = document.getElementById("catMvAsOf");
+    if (asOfEl && cm.asOf) asOfEl.textContent = "快照日 " + cm.asOf;
+
+    var groupsSorted = cm.groups.map(function (g) {
+      var sorted = sortDescending(g.items || []).map(function (it, idx) {
+        var pal = paletteFor(g.key, it.category, idx);
+        var svgIcon = iconFor(g.key, it.category);
+        var uid = g.key + "::" + it.category;
+        var copy = {
+          uid: uid,
+          category: it.category,
+          mvYi: it.mvYi,
+          sharePct: it.sharePct,
+          listedCount: it.listedCount,
+          _pal: pal,
+          _icon: svgIcon
+        };
+        state.byUid[uid] = { item: copy, group: g };
+        return copy;
+      });
+      return {
+        key: g.key,
+        label: g.label,
+        count: g.count,
+        mvYi: g.mvYi,
+        sharePct: g.sharePct,
+        items: sorted
+      };
     });
-    html += '</div></div></div>';
-  });
-  host.innerHTML = html;
+
+    /* 1A. 60.0% vs 40.0% Scale-Contrast Hero Header */
+    var heroHtml = '<div class="catmv-hero-banner">';
+    groupsSorted.forEach(function (g) {
+      var famCount = g.items.length + " 业态";
+      heroHtml +=
+        '<div class="catmv-hero-side" data-group="' + esc(g.key) + '" style="flex:' + g.mvYi.toFixed(2) + ' 1 0%">' +
+          '<div class="catmv-hero-lead">' +
+            '<span class="catmv-hero-pct num">' + n1(g.sharePct) + '%</span>' +
+            '<div class="catmv-hero-gtitle">' +
+              '<div class="catmv-hero-gname-row">' +
+                '<span class="catmv-hero-gname">' + esc(g.label) + '</span>' +
+                '<span class="catmv-family-tag num">' + famCount + '</span>' +
+              '</div>' +
+              '<span class="catmv-hero-gsub num"><b>' + n2(g.mvYi) + '</b> 亿元 · 已上市 <b>' + g.count + '</b> 只</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    });
+    heroHtml += '</div>';
+
+    /* 1B. 100% Market Composition Ribbon (Descending Within Each Wing) */
+    var ribbonHtml = '<div class="catmv-spectrum" role="group" aria-label="全市场 100% 市值构成比例条（组内按市值由大到小）">';
+    groupsSorted.forEach(function (g) {
+      ribbonHtml += '<div class="catmv-spectrum-wing" data-group="' + esc(g.key) + '" style="flex:' + g.mvYi.toFixed(2) + ' 1 0%">';
+      g.items.forEach(function (it) {
+        var showPct = it.sharePct >= 8.5;
+        ribbonHtml +=
+          '<button type="button" class="catmv-sseg num" ' +
+            'data-group-key="' + esc(g.key) + '" ' +
+            'data-catmv-category="' + esc(it.category) + '" ' +
+            'data-item-uid="' + esc(it.uid) + '" ' +
+            'style="flex:' + it.mvYi.toFixed(2) + ' 1 0%;background:' + it._pal.bar + '" ' +
+            'aria-label="' + esc(g.label + " " + it.category + "：市值 " + n2(it.mvYi) + " 亿元，占全市场 " + n1(it.sharePct) + "%，已上市 " + it.listedCount + " 只") + '">' +
+            (showPct ? '<span class="catmv-sseg-txt">' + n1(it.sharePct) + '%</span>' : '') +
+          '</button>';
+      });
+      ribbonHtml += '</div>';
+    });
+    ribbonHtml += '</div>';
+
+    /* 2. Airy Pastel Area-Proportional Mosaic + Custom SF-Style Sub-Sector Pictograms */
+    var staggerSeq = 0;
+    var mosaicHtml = '<div class="catmv-mosaic" role="group" aria-label="分权利类型与业态等面积市值版图">';
+    groupsSorted.forEach(function (g) {
+      var rows = partitionRows(g.items);
+      mosaicHtml += '<div class="catmv-mosaic-zone" data-group="' + esc(g.key) + '" style="flex:' + g.mvYi.toFixed(2) + ' 1 0%">';
+      rows.forEach(function (rowItems, rowIdx) {
+        var rowMv = rowItems.reduce(function (acc, it) { return acc + it.mvYi; }, 0);
+        mosaicHtml += '<div class="catmv-mosaic-row" style="flex:' + rowMv.toFixed(2) + ' 1 0%">';
+        rowItems.forEach(function (it) {
+          staggerSeq++;
+          var sizeCls = "";
+          if (it.sharePct >= 20.0) sizeCls = " is-hero is-flagship";
+          else if (it.sharePct >= 14.0) sizeCls = " is-hero";
+          else if (it.sharePct < 5.0) sizeCls = " is-compact";
+          else if (g.key === "property" && rowIdx === 0) sizeCls = " is-tall-mid";
+
+          var delayMs = 45 + staggerSeq * 26;
+          var styleVars = [
+            "flex:" + it.mvYi.toFixed(2) + " 1 0%",
+            "--tile-bg:" + it._pal.bg,
+            "--tile-bd:" + it._pal.bd,
+            "--tile-acc:" + it._pal.acc,
+            "--stagger:" + delayMs + "ms"
+          ].join(";");
+
+          mosaicHtml +=
+            '<button type="button" class="catmv-tile' + sizeCls + '" ' +
+              'data-group-key="' + esc(g.key) + '" ' +
+              'data-catmv-category="' + esc(it.category) + '" ' +
+              'data-item-uid="' + esc(it.uid) + '" ' +
+              'style="' + styleVars + '" ' +
+              'aria-label="' + esc(it.category + "：市值 " + n2(it.mvYi) + " 亿元，占全市场 " + n1(it.sharePct) + "%，已上市 " + it.listedCount + " 只") + '">' +
+              '<span class="catmv-tile-head">' +
+                '<span class="catmv-tile-name">' + esc(it.category) + '</span>' +
+                '<span class="catmv-tile-listed num">' + it.listedCount + ' 只</span>' +
+              '</span>' +
+              '<span class="catmv-illus" aria-hidden="true">' + it._icon + '</span>' +
+              '<span class="catmv-tile-foot num">' +
+                '<span class="catmv-tile-share">' + n1(it.sharePct) + '%</span>' +
+                '<span class="catmv-tile-mv">' + n2(it.mvYi) + ' 亿</span>' +
+              '</span>' +
+            '</button>';
+        });
+        mosaicHtml += '</div>';
+      });
+      mosaicHtml += '</div>';
+    });
+    mosaicHtml += '</div>';
+
+    host.classList.remove("has-active");
+    host.removeAttribute("data-active-group");
+    host.classList.add("is-entering");
+    host.innerHTML = heroHtml + ribbonHtml + mosaicHtml + '<div class="catmv-tip" id="catMvTip" role="status" aria-live="polite"></div>';
+
+    if (state.enterTimer) clearTimeout(state.enterTimer);
+    state.enterTimer = setTimeout(function () {
+      host.classList.remove("is-entering");
+    }, 760);
+
+    bindDelegationOnce(host);
+  }
+
+  function bindDelegationOnce(host) {
+    if (state.boundHost === host) return;
+    state.boundHost = host;
+
+    function setActiveUid(uid) {
+      /* Release entrance animation class immediately on user interaction so CSS transitions never contend with keyframes */
+      host.classList.remove("is-entering");
+      var tipEl = document.getElementById("catMvTip");
+      var nodes = host.querySelectorAll("button[data-item-uid]");
+      if (!uid || !state.byUid[uid]) {
+        host.classList.remove("has-active");
+        host.removeAttribute("data-active-group");
+        for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove("is-active");
+        if (tipEl) tipEl.classList.remove("on");
+        return;
+      }
+      var rec = state.byUid[uid];
+      host.classList.add("has-active");
+      host.setAttribute("data-active-group", rec.group.key);
+      for (var j = 0; j < nodes.length; j++) {
+        nodes[j].classList.toggle("is-active", nodes[j].getAttribute("data-item-uid") === uid);
+      }
+    }
+
+    function showTipFor(uid, anchorEl, clientX, clientY) {
+      var tipEl = document.getElementById("catMvTip");
+      var rec = state.byUid[uid];
+      if (!tipEl || !rec) return;
+      var isProp = rec.group.key === "property";
+      tipEl.innerHTML =
+        '<div class="catmv-tip-head">' +
+          '<span class="catmv-tip-title-wrap">' +
+            '<span class="catmv-tip-icon" style="color:' + rec.item._pal.acc + '" aria-hidden="true">' + rec.item._icon + '</span>' +
+            '<span class="catmv-tip-title">' + esc(rec.item.category) + '</span>' +
+          '</span>' +
+          '<span class="catmv-tip-tag ' + (isProp ? "is-prop" : "is-conc") + '">' +
+            (isProp ? "产权类" : "特许经营权类") +
+          '</span>' +
+        '</div>' +
+        '<dl class="catmv-tip-grid num">' +
+          '<dt>总市值</dt><dd>' + n2(rec.item.mvYi) + ' 亿元</dd>' +
+          '<dt>全市场占比</dt><dd>' + n1(rec.item.sharePct) + '%</dd>' +
+          '<dt>已上市项目</dt><dd>' + rec.item.listedCount + ' 只</dd>' +
+        '</dl>';
+
+      var hostRect = host.getBoundingClientRect();
+      var anchorRect = anchorEl.getBoundingClientRect();
+      var tipW = tipEl.offsetWidth || 224;
+      var tipH = tipEl.offsetHeight || 112;
+      var x, y;
+      if (clientX !== null && clientY !== null) {
+        x = clientX - hostRect.left + 14;
+        y = clientY - hostRect.top + 14;
+      } else {
+        x = (anchorRect.left + anchorRect.width / 2) - hostRect.left - tipW / 2;
+        y = anchorRect.top - hostRect.top - tipH - 10;
+        if (y < 4) y = anchorRect.bottom - hostRect.top + 10;
+      }
+      if (x + tipW > hostRect.width - 6) x = Math.max(6, hostRect.width - tipW - 6);
+      if (x < 6) x = 6;
+      if (y + tipH > hostRect.height - 4) {
+        y = Math.max(4, clientY !== null ? (clientY - hostRect.top - tipH - 12) : (hostRect.height - tipH - 4));
+      }
+      tipEl.style.transform = "translate3d(" + Math.round(x) + "px," + Math.round(y) + "px,0)";
+      tipEl.classList.add("on");
+    }
+
+    host.addEventListener("mouseover", function (e) {
+      if (state.pinnedUid) return;
+      var btn = e.target.closest("button[data-item-uid]");
+      if (!btn || !host.contains(btn)) {
+        setActiveUid(null);
+        return;
+      }
+      var uid = btn.getAttribute("data-item-uid");
+      setActiveUid(uid);
+      showTipFor(uid, btn, e.clientX, e.clientY);
+    });
+
+    host.addEventListener("mousemove", function (e) {
+      if (state.pinnedUid) return;
+      var btn = e.target.closest("button[data-item-uid]");
+      if (!btn || !host.contains(btn)) {
+        setActiveUid(null);
+        return;
+      }
+      showTipFor(btn.getAttribute("data-item-uid"), btn, e.clientX, e.clientY);
+    });
+
+    host.addEventListener("mouseout", function (e) {
+      if (state.pinnedUid) return;
+      var nextBtn = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest("button[data-item-uid]") : null;
+      if (!nextBtn || !host.contains(nextBtn)) {
+        setActiveUid(null);
+      }
+    });
+
+    host.addEventListener("mouseleave", function () {
+      if (!state.pinnedUid) setActiveUid(null);
+    });
+
+    host.addEventListener("focusin", function (e) {
+      var btn = e.target.closest("button[data-item-uid]");
+      if (!btn || !host.contains(btn)) return;
+      var uid = btn.getAttribute("data-item-uid");
+      setActiveUid(uid);
+      showTipFor(uid, btn, null, null);
+    });
+
+    host.addEventListener("focusout", function (e) {
+      if (!state.pinnedUid && !host.contains(e.relatedTarget)) {
+        setActiveUid(null);
+      }
+    });
+
+    host.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-item-uid]");
+      if (!btn || !host.contains(btn)) return;
+      var uid = btn.getAttribute("data-item-uid");
+      if (state.pinnedUid === uid) {
+        state.pinnedUid = null;
+        setActiveUid(null);
+      } else {
+        state.pinnedUid = uid;
+        setActiveUid(uid);
+        showTipFor(uid, btn, null, null);
+      }
+    });
+
+    document.addEventListener("click", function (e) {
+      if (state.pinnedUid && !host.contains(e.target)) {
+        state.pinnedUid = null;
+        setActiveUid(null);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && state.pinnedUid) {
+        state.pinnedUid = null;
+        setActiveUid(null);
+      }
+    });
+  }
+  renderCategoryMvCard(host, cm);
 
   var dialog = $("catMvDialog");
   var badgeByBasis = {
